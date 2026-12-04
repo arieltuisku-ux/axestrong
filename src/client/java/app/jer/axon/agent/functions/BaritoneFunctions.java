@@ -67,7 +67,9 @@ public class BaritoneFunctions {
                 .name("baritone_waypoint_add")
                 .description("Add a saved waypoint at the specified coordinates")
                 .functionalClass(WaypointAddTool.class)
-                .strict(Boolean.TRUE)
+                // The waypoint Y coordinate is intentionally optional; strict mode
+                // would require every nested coordinate even when it has a fallback.
+                .strict(Boolean.FALSE)
                 .build());
         functionExecutor.enrollFunction(FunctionDef.builder()
                 .name("baritone_waypoint_remove")
