@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.DeserializationContext;
 import com.fasterxml.jackson.databind.JsonDeserializer;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectCodec;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.github.sashirestela.openai.common.function.FunctionCall;
@@ -25,7 +26,7 @@ public final class GeminiToolCallDeserializer extends JsonDeserializer<ToolCall>
         ObjectCodec codec = parser.getCodec();
         JsonNode node = codec.readTree(parser);
         if (!(node instanceof ObjectNode objectNode)) {
-            return (ToolCall) context.handleUnexpectedToken(ToolCall.class, parser);
+            throw JsonMappingException.from(parser, "Gemini tool call must be a JSON object");
         }
 
         Integer index = objectNode.hasNonNull("index") ? objectNode.get("index").asInt() : null;
