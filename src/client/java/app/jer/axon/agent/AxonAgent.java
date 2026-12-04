@@ -314,7 +314,8 @@ public class AxonAgent {
                 break;
 
             case BARITONE_TIMEOUT:
-                messages.add(ChatMessage.ToolMessage.of("Baritone process wait timed out.", toolCallId));
+                messages.add(ChatMessage.ToolMessage.of("TIMEOUT: Baritone is being left running and may still be navigating. This is NOT a successful completion and does NOT mean the destination was reached. Do not claim arrival. You may report that navigation is still in progress; ask the user to check status or wait again.", toolCallId));
+                messages.add(ChatMessage.SystemMessage.of("IMPORTANT: A Baritone timeout is not success. The process was intentionally not cancelled and may still be active. Never say a destination was reached based only on a timeout. Only report arrival when there is positive evidence that the goal was reached."));
                 Axon.chatMessage(Utils.prefixText("Axon").append(Text.literal("Timed out waiting for Baritone.").formatted(Formatting.YELLOW)));
                 resumeToolSequenceOrThink();
                 break;
