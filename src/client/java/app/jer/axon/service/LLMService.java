@@ -1,5 +1,6 @@
 package app.jer.axon.service;
 
+import app.jer.axon.service.gemini.GeminiObjectMapper;
 import io.github.sashirestela.openai.SimpleOpenAIGeminiGoogle;
 import net.fabricmc.loader.api.FabricLoader;
 import org.jetbrains.annotations.Nullable;
@@ -16,71 +17,75 @@ public class LLMService {
             .getGameDir()
             .resolve("axon/llm.properties");
     private static final String KEY = "apiKey";
+    private static final String MODEL_KEY = "model";
+    // This matches the model the user has already tested successfully.
+    private static final String DEFAULT_MODEL = "gemini-3.5-flash-lite";
     private static @Nullable SimpleOpenAIGeminiGoogle api = null;
+    private static String model = DEFAULT_MODEL;
 
     public static @Nullable SimpleOpenAIGeminiGoogle getApi() {
         return api;
     }
 
+    public static String getModel() {
+        return model;
+    }
+
     public static void setKey(String key) {
         api = getAPI(key);
-        storeKey(key);
+        storeSetting(KEY, key);
+    }
+
+    public static void setModel(String modelName) {
+        if (modelName == null || modelName.isBlank()) {
+            throw new IllegalArgumentException("Gemini model name cannot be empty");
+        }
+        model = modelName.trim();
+        storeSetting(MODEL_KEY, model);
     }
 
     public static void initialize() {
-        api = getAPI(loadKey());
+        Properties props = loadProperties();
+        model = props.getProperty(MODEL_KEY, DEFAULT_MODEL).trim();
+        api = getAPI(props.getProperty(KEY));
     }
 
     private static @Nullable SimpleOpenAIGeminiGoogle getAPI(@Nullable String key) {
         if (key == null || key.isEmpty()) {
-            api = null;
             return null;
         }
         return SimpleOpenAIGeminiGoogle.builder()
                 .apiKey(key)
+                .objectMapper(GeminiObjectMapper.create())
                 .build();
     }
 
-    private static void storeKey(@Nullable String apiKey) {
-        Properties props = new Properties();
-
-        // If a file already exists, load existing properties
-        if (Files.exists(CONFIG_PATH)) {
-            try (Reader r = Files.newBufferedReader(CONFIG_PATH)) {
-                props.load(r);
-            } catch (IOException ignored) {
-            }
-        }
-
-        if (apiKey != null) {
-            props.setProperty(KEY, apiKey);
+    private static void storeSetting(String name, @Nullable String value) {
+        Properties props = loadProperties();
+        if (value == null || value.isBlank()) {
+            props.remove(name);
         } else {
-            props.remove(KEY);
+            props.setProperty(name, value);
         }
-
-        // Ensure parent directories exist before writing
         try {
             Files.createDirectories(CONFIG_PATH.getParent());
-            try (Writer w = Files.newBufferedWriter(CONFIG_PATH)) {
-                props.store(w, "LLM API Key");
+            try (Writer writer = Files.newBufferedWriter(CONFIG_PATH)) {
+                props.store(writer, "Axon LLM configuration");
             }
-        } catch (IOException ignored) {
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not save Axon LLM configuration", e);
         }
     }
 
-    @Nullable
-    private static String loadKey() {
-        if (Files.notExists(CONFIG_PATH)) {
-            return null;
-        }
-
+    private static Properties loadProperties() {
         Properties props = new Properties();
-        try (Reader r = Files.newBufferedReader(CONFIG_PATH)) {
-            props.load(r);
-        } catch (IOException e) {
-            return null;
+        if (Files.exists(CONFIG_PATH)) {
+            try (Reader reader = Files.newBufferedReader(CONFIG_PATH)) {
+                props.load(reader);
+            } catch (IOException e) {
+                throw new IllegalStateException("Could not read Axon LLM configuration", e);
+            }
         }
-
-        return props.getProperty(KEY);
+        return props;
     }
 }
