@@ -7,6 +7,7 @@ public class FunctionRegistrar {
         FunctionExecutor functionExecutor = new FunctionExecutor();
         GeneralFunctions.enrollFunctions(functionExecutor);
         PlayerFunctions.enrollFunctions(functionExecutor);
+        WorldFunctions.enrollFunctions(functionExecutor);
         BaritoneFunctions.enrollFunctions(functionExecutor);
         return functionExecutor;
     }
