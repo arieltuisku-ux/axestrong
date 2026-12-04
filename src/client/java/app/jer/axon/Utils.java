@@ -38,10 +38,7 @@ public class Utils {
     // --- Location Helper Classes ---
 
     public static class LocationXZ {
-        @JsonPropertyDescription("""
-                X and Z coordinates (specify one of position or waypoint, or neither to use the \
-                current position)\
-                """)
+        @JsonPropertyDescription("X and Z coordinates (specify position or waypoint, or neither to use the current position)")
         public CoordinateXZ position;
 
         @JsonPropertyDescription("The name of a saved waypoint")
@@ -64,18 +61,13 @@ public class Utils {
     }
 
     public record CoordinateXZ(
-            @JsonProperty(required = true)
-            int x,
-            @JsonProperty(required = true)
-            int z
+            @JsonProperty(required = true) int x,
+            @JsonProperty(required = true) int z
     ) {
     }
 
     public static class LocationXYZ {
-        @JsonPropertyDescription("""
-                X, Y, and Z coordinates (specify one of position or waypoint, or neither to use the\
-                 current position)\
-                """)
+        @JsonPropertyDescription("X, Y (optional), and Z coordinates; if Y is omitted, the player's current Y level is used")
         public CoordinateXYZ position;
 
         @JsonPropertyDescription("The name of a saved waypoint")
@@ -83,7 +75,8 @@ public class Utils {
 
         public BetterBlockPos getCoordinates() {
             if (position != null) {
-                return new BetterBlockPos(position.x, position.y, position.z);
+                int y = position.y() != null ? position.y() : BaritoneService.getPlayerPos().y;
+                return new BetterBlockPos(position.x(), y, position.z());
             } else if (waypoint != null) {
                 BetterBlockPos waypointPos = BaritoneService.getWaypointPos(waypoint);
                 if (waypointPos == null) {
@@ -97,18 +90,14 @@ public class Utils {
     }
 
     public record CoordinateXYZ(
-            @JsonProperty(required = true)
-            int x,
-            @JsonProperty(required = true)
-            int y,
-            @JsonProperty(required = true)
-            int z
+            @JsonProperty(required = true) int x,
+            Integer y,
+            @JsonProperty(required = true) int z
     ) {
     }
 
     public static class LocationXZOptionalY {
-        @JsonPropertyDescription("""
-                X, Y (optional), and Z coordinates (specify one of position or waypoint, or neither to use the current XYZ position)""")
+        @JsonPropertyDescription("X, optional Y, and Z coordinates (specify position or waypoint, or neither to use the current position)")
         public CoordinateXZOptionalY position;
 
         @JsonPropertyDescription("The name of a saved waypoint")
@@ -131,12 +120,9 @@ public class Utils {
     }
 
     public record CoordinateXZOptionalY(
-            @JsonProperty(required = true)
-            int x,
-            // Integer so it can be null
+            @JsonProperty(required = true) int x,
             Integer y,
-            @JsonProperty(required = true)
-            int z
+            @JsonProperty(required = true) int z
     ) {
     }
 }
