@@ -11,7 +11,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.stream.Collectors;
 
 /**
  * Captures a bounded, immutable snapshot of the local player.
@@ -72,11 +71,14 @@ public final class WorldContext {
                         .map(entry -> entry.getValue() + "x " + entry.getKey())
                         .collect(Collectors.joining(", "));
 
-        String armor = player.getArmorItems().map(WorldContext::describeStack)
-                .collect(Collectors.joining(", "));
-        if (armor.isBlank()) {
-            armor = "None";
+        StringBuilder armorBuilder = new StringBuilder();
+        for (ItemStack armorStack : player.getArmorItems()) {
+            if (!armorBuilder.isEmpty()) {
+                armorBuilder.append(", ");
+            }
+            armorBuilder.append(describeStack(armorStack));
         }
+        String armor = armorBuilder.isEmpty() ? "None" : armorBuilder.toString();
 
         return new PlayerState(
                 player.getName().getString(),
