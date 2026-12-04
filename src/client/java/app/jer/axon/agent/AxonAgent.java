@@ -316,19 +316,19 @@ public class AxonAgent {
             case BARITONE_TIMEOUT:
                 messages.add(ChatMessage.ToolMessage.of("Baritone process wait timed out.", toolCallId));
                 Axon.chatMessage(Utils.prefixText("Axon").append(Text.literal("Timed out waiting for Baritone.").formatted(Formatting.YELLOW)));
-                triggerLLM();
+                resumeToolSequenceOrThink();
                 break;
 
             case BARITONE_COMPLETED:
                 messages.add(ChatMessage.ToolMessage.of("Baritone process finished successfully.", toolCallId));
                 Axon.chatMessage(Utils.prefixText("Axon").append(Text.literal("Baritone task finished.").formatted(Formatting.GREEN)));
-                triggerLLM();
+                resumeToolSequenceOrThink();
                 break;
 
             case TIME_WAIT_COMPLETED:
                 messages.add(ChatMessage.ToolMessage.of("Timed wait finished.", toolCallId));
                 Axon.chatMessage(Utils.prefixText("Axon").append(Text.literal("Finished waiting.").formatted(Formatting.GREEN)));
-                triggerLLM(); // Think about the next step
+                resumeToolSequenceOrThink();
                 break;
 
             case LLM_ERROR:
@@ -343,6 +343,19 @@ public class AxonAgent {
                 triggerLLM(); // Let LLM decide based on the error message
                 break;
 
+        }
+    }
+
+    /**
+     * Continue the remaining calls returned in the same assistant response.
+     * Ask Gemini for another response only after the complete batch, including
+     * asynchronous wait tools, has finished.
+     */
+    private static void resumeToolSequenceOrThink() {
+        if (toolExecutionQueue.isEmpty()) {
+            triggerLLM();
+        } else {
+            currentState = AgentState.EXECUTING_TOOL;
         }
     }
 
