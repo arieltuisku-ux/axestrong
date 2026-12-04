@@ -21,6 +21,9 @@ import java.util.stream.Collectors;
 
 public class BaritoneService {
     private static final IBaritone baritone = BaritoneAPI.getProvider().getPrimaryBaritone();
+    // Retain the exact goal Axon most recently requested so completion can be
+    // verified against the player's actual feet position, not process inactivity.
+    private static volatile Goal lastRequestedGoal = null;
 
     public static void initialize() {
         Settings settings = BaritoneAPI.getSettings();
@@ -77,7 +80,33 @@ public class BaritoneService {
         baritone.getPathingBehavior().cancelEverything();
     }
 
+    /**
+     * Returns a factual completion report for the last custom navigation goal.
+     * An inactive Baritone process is not, by itself, proof of arrival.
+     */
+    public static String getNavigationCompletionStatus() {
+        Goal goal = lastRequestedGoal;
+        if (goal == null) {
+            return "Baritone is no longer active. No tracked navigation goal is available, so task success cannot be inferred from inactivity.";
+        }
+
+        BetterBlockPos playerPos = getPlayerPos();
+        if (playerPos == null) {
+            return "Baritone is no longer active, but the player's position is unavailable. Destination arrival could not be verified.";
+        }
+
+        if (goal.isInGoal(playerPos)) {
+            return "NAVIGATION VERIFIED: The player's current position " + playerPos
+                    + " satisfies the requested goal " + goal + ".";
+        }
+
+        return "NAVIGATION NOT VERIFIED: Baritone is no longer active, but the player is at "
+                + playerPos + " and has NOT reached the requested goal " + goal
+                + ". The process may have failed, been interrupted, or stopped early.";
+    }
+
     public static void mine(String[] blocks, int quantity) {
+        lastRequestedGoal = null;
         try {
             baritone.getMineProcess().mineByName(quantity, blocks);
         } catch (IllegalStateException e) {
@@ -89,18 +118,22 @@ public class BaritoneService {
     }
 
     public static void explore(int x, int z) {
+        lastRequestedGoal = null;
         baritone.getExploreProcess().explore(x, z);
     }
 
     public static void farm(int range, @Nullable BlockPos origin) {
+        lastRequestedGoal = null;
         baritone.getFarmProcess().farm(range, origin);
     }
 
     public static void follow(Predicate<Entity> filter) {
+        lastRequestedGoal = null;
         baritone.getFollowProcess().follow(filter);
     }
 
     public static void customGoal(Goal goal) {
+        lastRequestedGoal = goal;
         baritone.getCustomGoalProcess().setGoalAndPath(goal);
     }
 
