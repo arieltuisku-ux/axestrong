@@ -321,8 +321,14 @@ public class AxonAgent {
                 break;
 
             case BARITONE_COMPLETED:
-                messages.add(ChatMessage.ToolMessage.of("Baritone process finished successfully.", toolCallId));
-                Axon.chatMessage(Utils.prefixText("Axon").append(Text.literal("Baritone task finished.").formatted(Formatting.GREEN)));
+                String completionStatus = BaritoneService.getNavigationCompletionStatus();
+                messages.add(ChatMessage.ToolMessage.of(completionStatus, toolCallId));
+                Axon.chatMessage(Utils.prefixText("Axon").append(
+                        Text.literal(completionStatus).formatted(
+                                completionStatus.startsWith("NAVIGATION VERIFIED")
+                                        ? Formatting.GREEN : Formatting.YELLOW
+                        )
+                ));
                 resumeToolSequenceOrThink();
                 break;
 
