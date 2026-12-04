@@ -15,6 +15,7 @@ import io.github.sashirestela.openai.common.function.FunctionExecutor;
 import io.github.sashirestela.openai.common.function.Functional;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.registry.Registries;
 
 public class BaritoneFunctions {
     public static void enrollFunctions(FunctionExecutor functionExecutor) {
@@ -181,7 +182,9 @@ public class BaritoneFunctions {
                 }
                 BaritoneService.follow(s -> {
                     for (String target : targets) {
-                        if (s.getType().toString().equalsIgnoreCase(target)) {
+                        String entityId = Registries.ENTITY_TYPE.getId(s.getType()).toString();
+                        String entityPath = Registries.ENTITY_TYPE.getId(s.getType()).getPath();
+                        if (entityId.equalsIgnoreCase(target) || entityPath.equalsIgnoreCase(target)) {
                             return true;
                         }
                     }
