@@ -17,6 +17,8 @@ public final class ClientMovementController implements MovementController {
     private final AtomicReference<MovementInput> desiredInput =
             new AtomicReference<>(MovementInput.NONE);
     private volatile boolean initialized;
+    // Accessed only from the client tick callback.
+    private MovementInput lastAppliedInput = MovementInput.NONE;
 
     public void initialize() {
         if (initialized) {
@@ -54,6 +56,12 @@ public final class ClientMovementController implements MovementController {
             desiredInput.set(MovementInput.NONE);
         }
 
+        // Do not overwrite the player's physical keyboard state while the
+        // controller is idle. Release keys only when ending a controlled input.
+        if (input.equals(MovementInput.NONE) && lastAppliedInput.equals(MovementInput.NONE)) {
+            return;
+        }
+
         client.options.forwardKey.setPressed(input.forward());
         client.options.backKey.setPressed(input.backward());
         client.options.leftKey.setPressed(input.left());
@@ -61,5 +69,6 @@ public final class ClientMovementController implements MovementController {
         client.options.jumpKey.setPressed(input.jump());
         client.options.sprintKey.setPressed(input.sprint());
         client.options.sneakKey.setPressed(input.sneak());
+        lastAppliedInput = input;
     }
 }
