@@ -246,39 +246,35 @@ public class AxonAgent {
         Axon.statusOverlay("Processing Response");
         Axon.LOGGER.info("LLM response received.");
 
-        // Handle LLM text message
-        String messageText = Optional.ofNullable(message.getContent())
-                .orElse("")
-                .trim();
+        // Preserve the complete provider response in history. In particular, Gemini's
+        // extra_content.google.thought_signature data is attached to tool-call objects.
+        // Rebuilding an AssistantMessage here would discard that provider metadata.
+        messages.add(message);
+
+        String messageText = Optional.ofNullable(message.getContent()).orElse("").trim();
         if (!messageText.isEmpty()) {
-            messages.add(ChatMessage.AssistantMessage.of(messageText));
             Axon.chatMessage(Utils.prefixText("Axon").append(messageText));
             Axon.LOGGER.debug("LLM Message: {}", messageText);
         }
 
-        // Handle LLM tool calls
         List<ToolCall> toolCalls = Optional.ofNullable(message.getToolCalls()).orElse(Collections.emptyList());
         if (!toolCalls.isEmpty()) {
             Axon.LOGGER.info("LLM requested {} tool calls.", toolCalls.size());
-            // Ensure IDs and add assistant message with tool calls to history
-            List<ToolCall> processedToolCalls = new ArrayList<>();
-            for (ToolCall tc : toolCalls) {
-                String id = tc.getId() != null && !tc.getId().isEmpty() ? tc.getId() : UUID.randomUUID().toString();
-                processedToolCalls.add(new ToolCall(tc.getIndex(), id, tc.getType(), tc.getFunction()));
+            for (ToolCall toolCall : toolCalls) {
+                if (toolCall.getId() == null || toolCall.getId().isBlank()) {
+                    throw new IllegalStateException("Gemini returned a tool call without an ID; refusing to invent an ID because its result must match the original call.");
+                }
+                if (toolCall.getFunction() == null || toolCall.getFunction().getName() == null) {
+                    throw new IllegalStateException("Gemini returned a malformed tool call: " + toolCall);
+                }
             }
-            messages.add(ChatMessage.AssistantMessage.builder()
-                    .toolCalls(processedToolCalls)
-                    .content(" ") // for some reason, Gemini requires a non-empty content field
-                    .build());
 
-            // Add tool calls to the execution queue
-            toolExecutionQueue.addAll(processedToolCalls);
-
-            // Transition to EXECUTING_TOOL state to start processing the queue
+            // Queue the original ToolCall objects. Their provider-specific metadata is
+            // retained in the assistant response already stored above.
+            toolExecutionQueue.addAll(toolCalls);
             currentState = AgentState.EXECUTING_TOOL;
             Axon.LOGGER.debug("Transitioning to EXECUTING_TOOL.");
         } else {
-            // No tool calls, transition back to IDLE
             Axon.LOGGER.debug("No tool calls requested. Transitioning to IDLE.");
             currentState = AgentState.IDLE;
         }
@@ -388,7 +384,7 @@ public class AxonAgent {
 
         // Build request
         ChatRequest chatRequest = ChatRequest.builder()
-                .model("gemini-2.5-flash") // "gemini-2.5-pro-exp-03-25"
+                .model(LLMService.getModel())
                 .messages(currentMessages)
                 .tools(functionExecutor.getToolFunctions())
                 .temperature(0.0)
