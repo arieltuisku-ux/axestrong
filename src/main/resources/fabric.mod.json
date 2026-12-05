@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "axon",
   "version": "${version}",
-  "name": "Axon",
-  "description": "This is an example description! Tell everyone what your mod is about!",
+  "name": "Axestong",
+  "description": "An AI-powered autonomous Minecraft client controller.",
   "authors": ["Jeremy Woolley <axon@jeremywoolley.com>"],
   "contact": {
     "homepage": "https://axon.jer.app",
