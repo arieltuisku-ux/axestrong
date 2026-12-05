@@ -85,6 +85,7 @@ public final class WorldContext {
                 player.getName().getString(),
                 player.getWorld().getRegistryKey().getValue().toString(),
                 player.getX(), player.getY(), player.getZ(),
+                player.getYaw(), player.getPitch(),
                 player.getVelocity().x, player.getVelocity().y, player.getVelocity().z,
                 player.isOnGround(), player.isSprinting(), player.isSneaking(),
                 player.isSwimming(), player.isTouchingWater(),
@@ -117,6 +118,7 @@ public final class WorldContext {
             String username,
             String dimension,
             double x, double y, double z,
+            float yaw, float pitch,
             double velocityX, double velocityY, double velocityZ,
             boolean onGround,
             boolean sprinting,
@@ -139,6 +141,7 @@ public final class WorldContext {
                             Player: %s
                             Dimension: %s
                             Position: %.2f, %.2f, %.2f
+                            Camera orientation: yaw=%.1f°, pitch=%.1f°
                             Velocity: %.3f, %.3f, %.3f
                             Movement state: onGround=%s, sprinting=%s, sneaking=%s, swimming=%s, inWater=%s
                             Health: %.1f/%.1f
@@ -149,6 +152,7 @@ public final class WorldContext {
                             Armor (boots to helmet): %s
                             Inventory contents: %s""",
                     username, dimension, x, y, z,
+                    yaw, pitch,
                     velocityX, velocityY, velocityZ,
                     onGround, sprinting, sneaking, swimming, touchingWater,
                     health, maxHealth, hunger, saturation,
