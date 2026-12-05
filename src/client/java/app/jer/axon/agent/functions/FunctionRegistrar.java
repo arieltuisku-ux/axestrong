@@ -8,8 +8,8 @@ public class FunctionRegistrar {
         GeneralFunctions.enrollFunctions(functionExecutor);
         PlayerFunctions.enrollFunctions(functionExecutor);
         WorldFunctions.enrollFunctions(functionExecutor);
+        MovementFunctions.enrollFunctions(functionExecutor);
         BaritoneFunctions.enrollFunctions(functionExecutor);
         return functionExecutor;
     }
 }
-
