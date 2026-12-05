@@ -9,6 +9,7 @@ public class FunctionRegistrar {
         PlayerFunctions.enrollFunctions(functionExecutor);
         WorldFunctions.enrollFunctions(functionExecutor);
         MovementFunctions.enrollFunctions(functionExecutor);
+        DirectNavigationFunctions.enrollFunctions(functionExecutor);
         BaritoneFunctions.enrollFunctions(functionExecutor);
         return functionExecutor;
     }
