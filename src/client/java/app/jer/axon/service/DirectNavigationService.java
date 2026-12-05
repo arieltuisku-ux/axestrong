@@ -57,7 +57,7 @@ public final class DirectNavigationService {
             status = "FAILED: Baritone is active. Stop it before using Axestong direct navigation.";
             return;
         }
-        if (player.isSwimming() || player.isTouchingWater() || player.isFallFlying()) {
+        if (player.isSwimming() || player.isTouchingWater() || player.isGliding()) {
             status = "FAILED: Direct navigation v1 only supports ordinary ground movement, not swimming or elytra flight.";
             return;
         }
@@ -105,7 +105,7 @@ public final class DirectNavigationService {
             finish("STOPPED: vertical position changed by more than 2.5 blocks; v1 only handles relatively flat ground.");
             return;
         }
-        if (player.isSwimming() || player.isTouchingWater() || player.isFallFlying()) {
+        if (player.isSwimming() || player.isTouchingWater() || player.isGliding()) {
             finish("STOPPED: unsupported movement state detected.");
             return;
         }
