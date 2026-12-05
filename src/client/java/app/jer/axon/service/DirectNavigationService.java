@@ -37,8 +37,8 @@ public final class DirectNavigationService {
         if (timeoutSeconds < 5 || timeoutSeconds > 120) {
             throw new IllegalArgumentException("Timeout must be between 5 and 120 seconds.");
         }
-        MinecraftClient.getInstance().execute(() -> startOnClient(x, z, timeoutSeconds));
         status = String.format(Locale.ROOT, "Starting direct navigation to X=%.1f Z=%.1f.", x, z);
+        MinecraftClient.getInstance().execute(() -> startOnClient(x, z, timeoutSeconds));
     }
 
     private static void startOnClient(double x, double z, int timeoutSeconds) {
