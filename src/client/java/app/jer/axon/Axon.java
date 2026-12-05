@@ -4,6 +4,7 @@ import app.jer.axon.agent.AxonAgent;
 import app.jer.axon.command.CommandRegistrar;
 import app.jer.axon.service.BaritoneService;
 import app.jer.axon.service.LLMService;
+import app.jer.axon.service.DirectNavigationService;
 import app.jer.axon.service.MovementControllerService;
 import net.fabricmc.api.ClientModInitializer;
 import net.minecraft.client.MinecraftClient;
@@ -46,6 +47,7 @@ public class Axon implements ClientModInitializer {
         CommandRegistrar.register();
         BaritoneService.initialize();
         MovementControllerService.initialize();
+        DirectNavigationService.initialize();
         LLMService.initialize();
         AxonAgent.initialize();
         LOGGER.info("Axon initialized");
